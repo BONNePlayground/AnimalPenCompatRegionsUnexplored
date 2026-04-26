@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "lv.id.bonne.animalpen.compat.regionsunexplored.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "animal_pens_regions_unexplored_compat.refmap.json",
+  "mixins": [
+    "BlockEntityRegistryMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
