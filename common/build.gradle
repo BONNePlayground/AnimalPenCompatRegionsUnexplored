@@ -1,0 +1,24 @@
+architectury {
+    common rootProject.enabled_platforms.split(',')
+}
+
+sourceSets {
+    main {
+        resources {
+            // Written by `gradlew :fabric:runDatagen`, git-ignored.
+            srcDir rootProject.generatedResources
+            exclude "**/.cache/**"
+        }
+    }
+}
+
+dependencies {
+    // Only for the Fabric @Environment annotations, which get remapped on each platform.
+    // Do NOT use other classes from Fabric Loader.
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+
+    modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
+
+    // Animal Pen API (AnimalPenAddon, AnimalPenRegistrar, AnimalPenBlock). Its classes are the same on both loaders.
+    modCompileOnly "curse.maven:animal-pens-1206722:${rootProject.fabric_animal_pen}"
+}

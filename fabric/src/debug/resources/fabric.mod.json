@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "animal_pens_regions_unexplored_compat_debug",
+  "version": "1.0.0",
+  "name": "Animal Pens: Regions Unexplored Compat Debug",
+  "description": "Debug command for development runs. Never published.",
+  "license": "GPL-3.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "lv.id.bonne.animalpen.compat.regionsunexplored.debug.fabric.DebugModFabric"
+    ]
+  },
+  "depends": {
+    "animal_pen": "*",
+    "animal_pens_regions_unexplored_compat": "*",
+    "regions_unexplored": "*"
+  }
+}

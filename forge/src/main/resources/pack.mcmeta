@@ -1,6 +1,6 @@
 {
     "pack": {
-        "description": "animal_pens_regions_unexplored_compat resources",
+        "description": "${mod_id} resources",
         "pack_format": 9
     }
 }

@@ -1,0 +1,211 @@
+plugins {
+    id 'com.github.johnrengelman.shadow'
+    id 'com.modrinth.minotaur'
+    id 'net.darkhax.curseforgegradle'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+// All data generation runs on Fabric and writes into common, so both loaders ship the same files.
+// Run it with `gradlew :fabric:runDatagen` before building: the output folder is git-ignored.
+fabricApi {
+    configureDataGeneration {
+        client = true
+        outputDirectory = rootProject.generatedResources
+        // Run only this mod's generator, not those of Animal Pen or Regions Unexplored.
+        modId = rootProject.mod_id
+    }
+}
+
+// Dev-only code (the `/animal_pens_debug regionsunexplored` command) is its own mod in its own source set.
+// The command itself is shared with Forge from `common/src/debug/java`. Only `main` is packed into the jar,
+// so nothing from the debug source set is ever published.
+sourceSets {
+    debug {
+        java.srcDir rootProject.file('common/src/debug/java')
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+def modId = rootProject.mod_id
+
+loom {
+    mods {
+        register(modId) {
+            sourceSet sourceSets.main
+        }
+        register("${modId}_debug".toString()) {
+            sourceSet sourceSets.debug
+        }
+    }
+
+    runs {
+        client {
+            client()
+            source sourceSets.debug
+            programArg("--username=Dev")
+            runDir("run/client")
+        }
+
+        server {
+            server()
+            source sourceSets.debug
+            runDir("run/server")
+        }
+    }
+}
+
+// Forge Config API Port (needed by Regions Unexplored) asks for night-config as nested mods, which dev runs do not
+// see. The libraries are on the classpath (see dependencies), so every dev run gets a Fabric Loader dependency
+// override that drops that check. Fabric Loader reads it only from `<run folder>/config`.
+def dependencyOverrides = project.file('dev/fabric_loader_dependencies.json')
+
+[runClient: 'run/client', runServer: 'run/server', runDatagen: 'build/datagen'].each { runTask, runDir ->
+    tasks.matching { it.name == runTask }.configureEach {
+        doFirst {
+            project.copy {
+                from dependencyOverrides
+                into project.file("${runDir}/config")
+            }
+        }
+    }
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    // Files in this configuration will be bundled into the mod jar using the Shadow plugin.
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+    modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+
+    modImplementation "curse.maven:animal-pens-1206722:${rootProject.fabric_animal_pen}"
+
+    modImplementation "curse.maven:regions-unexplored-659110:${rootProject.fabric_regions_unexplored}"
+    modRuntimeOnly "curse.maven:terrablender-fabric-565956:${rootProject.fabric_terrablender}"
+    modRuntimeOnly "maven.modrinth:forge-config-api-port:${rootProject.fabric_forge_config_api_port}"
+    // Forge Config API Port nests these, but dev runs do not load nested jars from it
+    // (see dev/fabric_loader_dependencies.json).
+    runtimeOnly "com.electronwill.night-config:core:3.6.6"
+    runtimeOnly "com.electronwill.night-config:toml:3.6.6"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    var replaceProperties = [
+            version: project.version,
+            mod_id: rootProject.mod_id, mod_name: rootProject.mod_name, mod_author: rootProject.mod_author,
+            mod_description: rootProject.mod_description, minecraft_version: rootProject.minecraft_version,
+            fabric_loader_version: rootProject.fabric_loader_version,
+            architectury_api_version: rootProject.architectury_api_version,
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+
+    // Woods that Regions Unexplored has only on Forge.
+    exclude(rootProject.woodFilePatterns(rootProject.forge_only_woods))
+    // Datagen cache.
+    exclude('.cache/**')
+
+    doFirst {
+        if (!rootProject.generatedResources.exists()) {
+            throw new GradleException("Generated resources are missing. Run `gradlew :fabric:runDatagen` first.")
+        }
+    }
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}
+
+
+// ─── Publishing ─────────────────────────────────────────────────────────────
+// Project IDs live in gradle.properties (modrinth_project_id, curseforge_project_id).
+// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables.
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = rootProject.modrinth_project_id
+    versionNumber = "${rootProject.mod_version}-${rootProject.minecraft_version}+Fabric"
+    versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
+    versionType = "release"
+    uploadFile = remapJar
+    gameVersions = ["1.19.2"]
+    loaders = ["fabric"]
+    dependencies {
+        required.project "animalpens"
+        required.project "regions-unexplored"
+        required.project "fabric-api"
+    }
+    changelog = rootProject.file("CHANGELOG_LATEST.md").text
+
+    syncBodyFrom = rootProject.file("README.md").text
+}
+
+[tasks.modrinth, tasks.modrinthSyncBody].each { task ->
+    task.doFirst {
+        if (!rootProject.modrinth_project_id) {
+            throw new GradleException("Set modrinth_project_id in gradle.properties.")
+        }
+    }
+}
+
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)
+
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn(remapJar)
+    apiToken = System.getenv("CURSEFORGE_TOKEN")
+
+    doFirst {
+        if (!rootProject.curseforge_project_id) {
+            throw new GradleException("Set curseforge_project_id in gradle.properties.")
+        }
+    }
+
+    def mainFile = upload((rootProject.curseforge_project_id ?: "0") as int, remapJar)
+
+    mainFile.displayName = "${rootProject.mod_id}-fabric-${rootProject.minecraft_version}-${rootProject.mod_version}"
+    mainFile.changelog = rootProject.file("CHANGELOG_LATEST.md").text
+    mainFile.changelogType = 'markdown'
+    mainFile.releaseType = 'release'
+
+    mainFile.addGameVersion("1.19.2")
+    mainFile.addModLoader("Fabric")
+    mainFile.addJavaVersion("Java 17")
+    mainFile.addEnvironment("Server", "Client")
+
+    // Required dependencies
+    mainFile.addRequirement("animal-pens")
+    mainFile.addRequirement("regions-unexplored")
+    mainFile.addRequirement("fabric-api")
+}
