@@ -51,7 +51,7 @@ public class ModTagProvider extends JsonFileProvider
         tag.addProperty("replace", false);
         tag.add("values", values);
 
-        this.data(VariantRegistry.Loader.BOTH, "tags/blocks", AnimalPenTags.ANIMAL_PEN_BLOCKS.location(), tag);
-        this.data(VariantRegistry.Loader.BOTH, "tags/items", AnimalPenTags.ANIMAL_PEN_ITEMS.location(), tag.deepCopy());
+        this.data(VariantRegistry.Loader.BOTH, "tags/block", AnimalPenTags.ANIMAL_PEN_BLOCKS.location(), tag);
+        this.data(VariantRegistry.Loader.BOTH, "tags/item", AnimalPenTags.ANIMAL_PEN_ITEMS.location(), tag.deepCopy());
     }
 }

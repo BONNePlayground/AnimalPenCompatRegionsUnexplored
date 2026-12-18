@@ -1,0 +1,37 @@
+modLoader = "javafml" #mandatory
+loaderVersion = "[1,)" #mandatory
+issueTrackerURL="https://github.com/BONNePlayground/AnimalPenCompatRegionsUnexplored/issues"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/animal-pens-compat-regions-unexplored"
+license="${mod_license}"
+
+[[mods]] #mandatory
+   modId = "${mod_id}" #mandatory
+   version = "${version}" #mandatory
+   displayName = "${mod_name}" #mandatory
+   logoFile = "icon.png" #optional
+   authors = "${mod_author}" #optional
+   description = '''${mod_description}''' #mandatory Supports multiline text
+[[dependencies."${mod_id}"]]
+   modId = "neoforge"
+   type = "required"
+   versionRange = "${neoforge_version_range}"
+   ordering = "NONE"
+   side = "BOTH"
+[[dependencies."${mod_id}"]]
+   modId = "minecraft"
+   type = "required"
+   versionRange = "[1.21,1.21.2)"
+   ordering = "NONE"
+   side = "BOTH"
+[[dependencies."${mod_id}"]]
+   modId = "animal_pen"
+   type = "required"
+   versionRange = "[2.6.0,)"
+   ordering = "BEFORE"
+   side = "BOTH"
+[[dependencies."${mod_id}"]]
+   modId = "regions_unexplored"
+   type = "required"
+   versionRange = "[0.6.3,)"
+   ordering = "BEFORE"
+   side = "BOTH"

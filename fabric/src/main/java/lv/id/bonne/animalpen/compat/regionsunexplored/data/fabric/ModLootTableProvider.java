@@ -59,7 +59,7 @@ public class ModLootTableProvider extends JsonFileProvider
             table.add("pools", pools);
 
             this.data(variant.getLoader(),
-                "loot_tables",
+                "loot_table",
                 AnimalPenCompatRegionsUnexplored.resourceOf("blocks/" + variant.getName()),
                 table);
         }

@@ -18,13 +18,13 @@ import net.minecraft.world.level.material.MapColor;
 
 
 /**
- * Every Regions Unexplored wood with a fence on 1.20.4. Regions Unexplored 0.5.6 has the same woods on Fabric and
- * Forge, so all are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Its alpha
- * wood has no fence, so it gets no pen. Blocks are looked up by id, so this class works without Regions Unexplored
- * classes.
+ * Every Regions Unexplored wood with a fence on 1.21.1. Regions Unexplored 0.6.3 has the same woods on Fabric and
+ * NeoForge, so all are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Its
+ * alpha wood has no fence, so it gets no pen. Blocks are looked up by id, so this class works without Regions
+ * Unexplored classes.
  * <p>
  * The datagen writes the files of each wood into the generated folder of its loader, so keep the loader of each
- * wood in step with the woods registered in the Fabric and Forge addon classes.
+ * wood in step with the woods registered in the Fabric and NeoForge addon classes.
  */
 public enum VariantRegistry
 {
@@ -42,13 +42,13 @@ public enum VariantRegistry
     LARCH(Loader.BOTH, MapColor.WOOD),
     MAGNOLIA(Loader.BOTH, MapColor.COLOR_PINK),
     MAPLE(Loader.BOTH, MapColor.WOOD),
-    MAUVE(Loader.BOTH, MapColor.TERRACOTTA_PURPLE),
     PALM(Loader.BOTH, MapColor.WOOD),
     PINE(Loader.BOTH, MapColor.WOOD),
     PINK_BIOSHROOM(Loader.BOTH, MapColor.COLOR_PINK),
     REDWOOD(Loader.BOTH, MapColor.WOOD),
     SOCOTRA(Loader.BOTH, MapColor.WOOD),
     WILLOW(Loader.BOTH, MapColor.WOOD),
+    WISTERIA(Loader.BOTH, MapColor.COLOR_PURPLE),
     YELLOW_BIOSHROOM(Loader.BOTH, MapColor.COLOR_YELLOW);
 
 
@@ -97,14 +97,14 @@ public enum VariantRegistry
 
     public ResourceLocation getPlanksId()
     {
-        return new ResourceLocation(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
+        return ResourceLocation.fromNamespaceAndPath(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
             this.getWoodName() + "_planks");
     }
 
 
     public ResourceLocation getFenceId()
     {
-        return new ResourceLocation(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
+        return ResourceLocation.fromNamespaceAndPath(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
             this.getWoodName() + "_fence");
     }
 
@@ -120,7 +120,7 @@ public enum VariantRegistry
 
     public ResourceLocation getPlanksTexture()
     {
-        return new ResourceLocation(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
+        return ResourceLocation.fromNamespaceAndPath(AnimalPenCompatRegionsUnexplored.REGIONS_UNEXPLORED,
             "block/" + this.getWoodName() + "_planks");
     }
 
@@ -159,7 +159,7 @@ public enum VariantRegistry
     {
         BOTH,
         FABRIC,
-        FORGE
+        NEOFORGE
     }
 
 

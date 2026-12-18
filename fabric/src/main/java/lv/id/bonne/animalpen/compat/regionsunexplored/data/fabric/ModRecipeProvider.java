@@ -36,9 +36,9 @@ public class ModRecipeProvider extends JsonFileProvider
         {
             ResourceLocation recipeId = variant.getPenId();
 
-            this.data(variant.getLoader(), "recipes", recipeId, recipe(variant));
+            this.data(variant.getLoader(), "recipe", recipeId, recipe(variant));
             this.data(variant.getLoader(),
-                "advancements",
+                "advancement",
                 AnimalPenCompatRegionsUnexplored.resourceOf("recipes/misc/" + variant.getName()),
                 advancement(recipeId));
         }
@@ -51,7 +51,10 @@ public class ModRecipeProvider extends JsonFileProvider
         key.add("F", item(variant.getFenceId().toString()));
         key.add("S", item("minecraft:smooth_stone_slab"));
 
-        JsonObject result = item(variant.getPenId().toString());
+        // Since 1.20.5 the result is an item stack with an `id`, while ingredients still use `item`.
+        JsonObject result = new JsonObject();
+        result.addProperty("id", variant.getPenId().toString());
+        result.addProperty("count", 1);
 
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shaped");

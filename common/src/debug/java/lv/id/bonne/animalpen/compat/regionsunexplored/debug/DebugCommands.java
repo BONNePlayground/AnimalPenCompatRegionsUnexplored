@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Development-only commands for checking every Regions Unexplored animal pen.
- * It lives in {@code common/src/debug/java}, which only the {@code debug} source sets of the Fabric and Forge
+ * It lives in {@code common/src/debug/java}, which only the {@code debug} source sets of the Fabric and NeoForge
  * projects compile, so dev runs load it and the published jars never contain it.
  * <p>
  * {@code /animal_pens_debug regionsunexplored pens} builds, starting next to the player, one row per wood

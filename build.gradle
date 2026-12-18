@@ -1,7 +1,9 @@
 plugins {
-    id 'dev.architectury.loom' version '1.9-SNAPSHOT' apply false
-    id 'architectury-plugin' version '3.4-SNAPSHOT'
-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+    // Regions Unexplored 0.6.3 and its dependencies were built with Loom 1.17 and ship `classTweaker v2` files,
+    // which older Loom versions refuse. Loom 1.17 needs Gradle 9, and Gradle 9 needs the new Shadow plugin.
+    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.5-SNAPSHOT'
+    id 'com.gradleup.shadow' version '9.6.1' apply false
     id 'com.modrinth.minotaur' version '2.+' apply false
     id 'net.darkhax.curseforgegradle' version '1.1.26' apply false
 }
@@ -17,10 +19,10 @@ allprojects {
 
 /**
  * Generated resource folders, one per project: `common/src/generated` (both loaders), `fabric/src/generated` and
- * `forge/src/generated` (woods that only that loader's Regions Unexplored has). The Fabric datagen writes all three
- * (output folder is the common one). They are git-ignored, so run `gradlew :fabric:runDatagen` before building.
+ * `neoforge/src/generated` (woods that only that loader's Regions Unexplored has). The Fabric datagen writes all
+ * three (output folder is the common one). They are git-ignored, so run `gradlew :fabric:runDatagen` before building.
  */
-ext.generatedResources = ['common', 'fabric', 'forge'].collectEntries { [(it): file("${it}/src/generated")] }
+ext.generatedResources = ['common', 'fabric', 'neoforge'].collectEntries { [(it): file("${it}/src/generated")] }
 
 subprojects {
     apply plugin: 'dev.architectury.loom'
@@ -53,13 +55,13 @@ subprojects {
     }
 
     java {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     tasks.withType(JavaCompile).configureEach {
         it.options.encoding = 'UTF-8'
-        it.options.release = 17
+        it.options.release = 21
     }
 }
 

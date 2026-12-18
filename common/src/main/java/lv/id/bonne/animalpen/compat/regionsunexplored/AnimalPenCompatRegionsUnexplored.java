@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Shared constants. Animal pens are registered by {@link RegionsUnexploredAnimalPenAddon}, which Animal Pen
  * finds on each loader: the {@code animal_pen} entrypoint on Fabric and the {@code @AnimalPenPlugin} annotation
- * on Forge.
+ * on NeoForge.
  */
 public final class AnimalPenCompatRegionsUnexplored
 {
@@ -27,7 +27,7 @@ public final class AnimalPenCompatRegionsUnexplored
      */
     public static ResourceLocation resourceOf(String path)
     {
-        return new ResourceLocation(MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
 

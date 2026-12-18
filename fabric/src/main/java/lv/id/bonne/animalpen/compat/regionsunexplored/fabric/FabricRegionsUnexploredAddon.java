@@ -10,15 +10,15 @@ package lv.id.bonne.animalpen.compat.regionsunexplored.fabric;
 import java.util.EnumMap;
 import java.util.Map;
 
-import io.github.uhq_games.regions_unexplored.data.block.RuWoodTypes;
 import lv.id.bonne.animalpen.compat.regionsunexplored.RegionsUnexploredAnimalPenAddon;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.regions_unexplored.block.RuWoodTypes;
 
 
 /**
  * Fabric Animal Pen addon. Animal Pen finds it by the {@code animal_pen} entrypoint in {@code fabric.mod.json}.
- * Regions Unexplored 0.5.6 for Fabric has the same 22 woods with fences as for Forge.
+ * Regions Unexplored 0.6.3 for Fabric has the same 22 woods with fences as for NeoForge.
  */
 public class FabricRegionsUnexploredAddon extends RegionsUnexploredAnimalPenAddon
 {
@@ -41,13 +41,13 @@ public class FabricRegionsUnexploredAddon extends RegionsUnexploredAnimalPenAddo
         woodTypes.put(VariantRegistry.LARCH, RuWoodTypes.LARCH);
         woodTypes.put(VariantRegistry.MAGNOLIA, RuWoodTypes.MAGNOLIA);
         woodTypes.put(VariantRegistry.MAPLE, RuWoodTypes.MAPLE);
-        woodTypes.put(VariantRegistry.MAUVE, RuWoodTypes.MAUVE);
         woodTypes.put(VariantRegistry.PALM, RuWoodTypes.PALM);
         woodTypes.put(VariantRegistry.PINE, RuWoodTypes.PINE);
         woodTypes.put(VariantRegistry.PINK_BIOSHROOM, RuWoodTypes.PINK_BIOSHROOM);
         woodTypes.put(VariantRegistry.REDWOOD, RuWoodTypes.REDWOOD);
         woodTypes.put(VariantRegistry.SOCOTRA, RuWoodTypes.SOCOTRA);
         woodTypes.put(VariantRegistry.WILLOW, RuWoodTypes.WILLOW);
+        woodTypes.put(VariantRegistry.WISTERIA, RuWoodTypes.WISTERIA);
         woodTypes.put(VariantRegistry.YELLOW_BIOSHROOM, RuWoodTypes.YELLOW_BIOSHROOM);
 
         return woodTypes;

@@ -1,5 +1,5 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
+    id 'com.gradleup.shadow'
     id 'com.modrinth.minotaur'
     id 'net.darkhax.curseforgegradle'
 }
@@ -14,17 +14,17 @@ architectury {
 fabricApi {
     configureDataGeneration {
         client = true
-        // Common folder; files of Fabric-only and Forge-only woods go to fabric/ and forge/src/generated.
+        // Common folder; files of Fabric-only and NeoForge-only woods go to fabric/ and neoforge/src/generated.
         outputDirectory = rootProject.generatedResources.common
         // Run only this mod's generator, not those of Animal Pen or Regions Unexplored.
         modId = rootProject.mod_id
-        // The output has a subfolder per loader, added as resources below and in common and forge.
+        // The output has a subfolder per loader, added as resources below and in common and neoforge.
         addToResources = false
     }
 }
 
 // Dev-only code (the `/animal_pens_debug regionsunexplored` command) is its own mod in its own source set.
-// The command itself is shared with Forge from `common/src/debug/java`. Only `main` is packed into the jar,
+// The command itself is shared with NeoForge from `common/src/debug/java`. Only `main` is packed into the jar,
 // so nothing from the debug source set is ever published.
 sourceSets {
     main {
@@ -90,13 +90,11 @@ dependencies {
     modImplementation "curse.maven:animal-pens-1206722:${rootProject.fabric_animal_pen}"
 
     modImplementation "curse.maven:regions-unexplored-659110:${rootProject.fabric_regions_unexplored}"
-    modRuntimeOnly "maven.modrinth:terrablender:${rootProject.fabric_terrablender}"
-
-    modRuntimeOnly "maven.modrinth:forge-config-api-port:${rootProject.fabric_forge_config_api_port}"
-
-    // Dev runs do not load jars nested in other mods, so add night-config, which TerraBlender nests.
-    runtimeOnly "com.electronwill.night-config:core:3.6.7"
-    runtimeOnly "com.electronwill.night-config:toml:3.6.7"
+    modRuntimeOnly "maven.modrinth:lithostitched:${rootProject.fabric_lithostitched}"
+    // Regions Unexplored nests Apollib, but dev runs do not load nested jars.
+    modRuntimeOnly "maven.modrinth:apollib:${rootProject.fabric_apollib}"
+    // Apollib nests json5-java, which dev runs do not load either.
+    runtimeOnly "de.marhali:json5-java:3.0.0"
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
@@ -146,7 +144,7 @@ modrinth {
     versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
     versionType = "release"
     uploadFile = remapJar
-    gameVersions = ["1.20.4"]
+    gameVersions = ["1.21", "1.21.1"]
     loaders = ["fabric"]
     dependencies {
         required.project "animalpens"
@@ -187,9 +185,10 @@ tasks.register('curseforge', TaskPublishCurseForge) {
     mainFile.changelogType = 'markdown'
     mainFile.releaseType = 'release'
 
-    mainFile.addGameVersion("1.20.4")
+    mainFile.addGameVersion("1.21")
+    mainFile.addGameVersion("1.21.1")
     mainFile.addModLoader("Fabric")
-    mainFile.addJavaVersion("Java 17")
+    mainFile.addJavaVersion("Java 21")
     mainFile.addEnvironment("Server", "Client")
 
     // Required dependencies

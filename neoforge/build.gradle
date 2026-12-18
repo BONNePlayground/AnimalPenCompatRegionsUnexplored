@@ -1,0 +1,190 @@
+plugins {
+    id 'com.gradleup.shadow'
+    id 'com.modrinth.minotaur'
+    id 'net.darkhax.curseforgegradle'
+}
+
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+// Dev-only code (the `/animal_pens_debug regionsunexplored` command) is its own mod in its own source set.
+// The command itself is shared with Fabric from `common/src/debug/java`. Only `main` is packed into the jar,
+// so nothing from the debug source set is ever published.
+sourceSets {
+    main {
+        // Generated files of woods that only Regions Unexplored for NeoForge has.
+        resources.srcDir rootProject.generatedResources.neoforge
+    }
+    debug {
+        java.srcDir rootProject.file('common/src/debug/java')
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+def modId = rootProject.mod_id
+
+loom {
+    mods {
+        // Common classes reach dev runs through the `common` configuration (Architectury Transformer); adding
+        // common's source set here too puts its packages into two modules, which NeoForge refuses to load.
+        register(modId) {
+            sourceSet sourceSets.main
+        }
+        register("${modId}_debug".toString()) {
+            sourceSet sourceSets.debug
+        }
+    }
+
+    runs {
+        client {
+            client()
+            source sourceSets.debug
+            programArg("--username=Dev")
+            runDir("run/client")
+        }
+
+        server {
+            server()
+            source sourceSets.debug
+            runDir("run/server")
+        }
+    }
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
+
+    // Files in this configuration will be bundled into the mod jar using the Shadow plugin.
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+repositories {
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+    }
+}
+
+dependencies {
+    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
+
+    modImplementation "dev.architectury:architectury-neoforge:$rootProject.architectury_api_version"
+
+    modImplementation "curse.maven:animal-pens-1206722:${rootProject.neoforge_animal_pen}"
+
+    modImplementation "curse.maven:regions-unexplored-659110:${rootProject.neoforge_regions_unexplored}"
+    modRuntimeOnly "maven.modrinth:lithostitched:${rootProject.neoforge_lithostitched}"
+    // Regions Unexplored nests Apollib, but dev runs do not load nested jars.
+    modRuntimeOnly "maven.modrinth:apollib:${rootProject.neoforge_apollib}"
+    // Apollib nests json5-java, which dev runs do not load either.
+    runtimeOnly "de.marhali:json5-java:3.0.0"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
+}
+
+processResources {
+    var replaceProperties = [
+            version: project.version,
+            mod_id: rootProject.mod_id, mod_name: rootProject.mod_name, mod_author: rootProject.mod_author,
+            mod_description: rootProject.mod_description, mod_license: rootProject.mod_license,
+            neoforge_version_range: rootProject.neoforge_version_range,
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+
+
+    doFirst {
+        if (!rootProject.generatedResources.common.exists()) {
+            throw new GradleException("Generated resources are missing. Run `gradlew :fabric:runDatagen` first.")
+        }
+    }
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}
+
+
+// ─── Publishing ─────────────────────────────────────────────────────────────
+// Project IDs live in gradle.properties (modrinth_project_id, curseforge_project_id).
+// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables.
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = rootProject.modrinth_project_id
+    versionNumber = "${rootProject.mod_version}-${rootProject.minecraft_version}+NeoForge"
+    versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-NeoForge"
+    versionType = "release"
+    uploadFile = remapJar
+    gameVersions = ["1.21", "1.21.1"]
+    loaders = ["neoforge"]
+    dependencies {
+        required.project "animalpens"
+        required.project "regions-unexplored"
+    }
+    changelog = rootProject.file("CHANGELOG_LATEST.md").text
+
+    syncBodyFrom = rootProject.file("README.md").text
+}
+
+[tasks.modrinth, tasks.modrinthSyncBody].each { task ->
+    task.doFirst {
+        if (!rootProject.modrinth_project_id) {
+            throw new GradleException("Set modrinth_project_id in gradle.properties.")
+        }
+    }
+}
+
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)
+
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn(remapJar)
+    apiToken = System.getenv("CURSEFORGE_TOKEN")
+
+    doFirst {
+        if (!rootProject.curseforge_project_id) {
+            throw new GradleException("Set curseforge_project_id in gradle.properties.")
+        }
+    }
+
+    def mainFile = upload((rootProject.curseforge_project_id ?: "0") as int, remapJar)
+
+    mainFile.displayName = "${rootProject.mod_id}-neoforge-${rootProject.minecraft_version}-${rootProject.mod_version}"
+    mainFile.changelog = rootProject.file("CHANGELOG_LATEST.md").text
+    mainFile.changelogType = 'markdown'
+    mainFile.releaseType = 'release'
+
+    mainFile.addGameVersion("1.21")
+    mainFile.addGameVersion("1.21.1")
+    mainFile.addModLoader("NeoForge")
+    mainFile.addJavaVersion("Java 21")
+    mainFile.addEnvironment("Server", "Client")
+
+    // Required dependencies
+    mainFile.addRequirement("animal-pens")
+    mainFile.addRequirement("regions-unexplored")
+}

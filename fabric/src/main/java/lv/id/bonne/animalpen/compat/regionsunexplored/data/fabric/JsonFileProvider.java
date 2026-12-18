@@ -82,7 +82,7 @@ public abstract class JsonFileProvider implements DataProvider
     /**
      * Returns the generated resource folder for files of the given loaders. Each is a resource root of its own
      * project: {@code common/src/generated} (the datagen output folder) goes into both loader jars,
-     * {@code fabric/src/generated} and {@code forge/src/generated} only into that loader's jar and dev runs.
+     * {@code fabric/src/generated} and {@code neoforge/src/generated} only into that loader's jar and dev runs.
      * So a loader never sees loot tables or recipes for pens it does not register.
      */
     private Path folder(VariantRegistry.Loader loader)
@@ -94,7 +94,7 @@ public abstract class JsonFileProvider implements DataProvider
             case BOTH -> common;
             // <root>/common/src/generated -> <root>/<loader>/src/generated
             case FABRIC -> common.resolve("../../../fabric/src/generated").normalize();
-            case FORGE -> common.resolve("../../../forge/src/generated").normalize();
+            case NEOFORGE -> common.resolve("../../../neoforge/src/generated").normalize();
         };
     }
 
