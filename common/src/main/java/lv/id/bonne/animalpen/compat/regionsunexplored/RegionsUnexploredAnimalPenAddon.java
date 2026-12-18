@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 /**
  * Animal Pen addon that registers an animal pen for every Regions Unexplored wood type in this mod's namespace.
  * <p>
- * Regions Unexplored has its wood types in a different class on each loader, and not the same woods, so each
- * loader subclass gives the wood types its Regions Unexplored version has.
+ * Regions Unexplored has its wood types in a different class on each loader, so each loader subclass gives the wood
+ * types its Regions Unexplored version has. Pens use the sound of their wood type, like Animal Pen's own pens.
  */
 public abstract class RegionsUnexploredAnimalPenAddon implements AnimalPenAddon
 {
@@ -29,9 +29,10 @@ public abstract class RegionsUnexploredAnimalPenAddon implements AnimalPenAddon
     {
         this.getWoodTypes().forEach((variant, woodType) ->
             registrar.registerPen(woodType,
-                () -> BlockBehaviour.Properties.of(variant.getMaterial(), variant.getColor()).
+                () -> BlockBehaviour.Properties.of().
+                    mapColor(variant.getColor()).
                     strength(1.0F).
-                    sound(variant.getSound()).
+                    sound(woodType.soundType()).
                     noOcclusion()));
     }
 

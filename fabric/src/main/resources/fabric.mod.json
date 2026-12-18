@@ -25,6 +25,6 @@
     "java": ">=17",
     "fabric": "*",
     "animal_pen": ">=2.6.0",
-    "regions_unexplored": ">=0.4.1"
+    "regions_unexplored": ">=0.5.6"
   }
 }

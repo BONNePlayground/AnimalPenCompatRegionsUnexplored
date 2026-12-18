@@ -131,7 +131,8 @@ public final class DebugCommands
             }
         }
 
-        source.sendSuccess(Component.literal("Placed " + count + " animal pen variants in 4 rotations."), true);
+        int placed = count;
+        source.sendSuccess(() -> Component.literal("Placed " + placed + " animal pen variants in 4 rotations."), true);
 
         return count;
     }

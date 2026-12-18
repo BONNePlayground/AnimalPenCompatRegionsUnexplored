@@ -14,42 +14,47 @@ import lv.id.bonne.animalpen.compat.regionsunexplored.AnimalPenCompatRegionsUnex
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 
 
 /**
- * Every Regions Unexplored wood on 1.19.4. Regions Unexplored 0.4.1 has the same woods on Fabric and Forge, so all
- * are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Blocks are looked up by
- * id, so this class works without Regions Unexplored classes.
+ * Every Regions Unexplored wood with a fence on 1.20.1. Regions Unexplored 0.5.6 has the same woods on Fabric and
+ * Forge, so all are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Its alpha
+ * wood has no fence, so it gets no pen. Blocks are looked up by id, so this class works without Regions Unexplored
+ * classes.
  * <p>
  * The datagen writes the files of each wood into the generated folder of its loader, so keep the loader of each
  * wood in step with the woods registered in the Fabric and Forge addon classes.
  */
 public enum VariantRegistry
 {
-    BAOBAB(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    BLACKWOOD(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_BLACK),
-    CHERRY(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_PINK),
-    CYPRESS(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    DEAD(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    EUCALYPTUS(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    JOSHUA(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    LARCH(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    MAPLE(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    MAUVE(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_PURPLE),
-    PALM(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    PINE(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    REDWOOD(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    SCULKWOOD(Loader.BOTH, Material.WOOD, MaterialColor.SAND),
-    WILLOW(Loader.BOTH, Material.WOOD, MaterialColor.WOOD);
+    BAOBAB(Loader.BOTH, MapColor.WOOD),
+    BLACKWOOD(Loader.BOTH, MapColor.TERRACOTTA_BLACK),
+    BLUE_BIOSHROOM(Loader.BOTH, MapColor.COLOR_LIGHT_BLUE),
+    BRIMWOOD(Loader.BOTH, MapColor.COLOR_RED),
+    COBALT(Loader.BOTH, MapColor.COLOR_BLUE),
+    CYPRESS(Loader.BOTH, MapColor.WOOD),
+    DEAD(Loader.BOTH, MapColor.WOOD),
+    EUCALYPTUS(Loader.BOTH, MapColor.WOOD),
+    GREEN_BIOSHROOM(Loader.BOTH, MapColor.COLOR_LIGHT_GREEN),
+    JOSHUA(Loader.BOTH, MapColor.WOOD),
+    KAPOK(Loader.BOTH, MapColor.WOOD),
+    LARCH(Loader.BOTH, MapColor.WOOD),
+    MAGNOLIA(Loader.BOTH, MapColor.COLOR_PINK),
+    MAPLE(Loader.BOTH, MapColor.WOOD),
+    MAUVE(Loader.BOTH, MapColor.TERRACOTTA_PURPLE),
+    PALM(Loader.BOTH, MapColor.WOOD),
+    PINE(Loader.BOTH, MapColor.WOOD),
+    PINK_BIOSHROOM(Loader.BOTH, MapColor.COLOR_PINK),
+    REDWOOD(Loader.BOTH, MapColor.WOOD),
+    SOCOTRA(Loader.BOTH, MapColor.WOOD),
+    WILLOW(Loader.BOTH, MapColor.WOOD),
+    YELLOW_BIOSHROOM(Loader.BOTH, MapColor.COLOR_YELLOW);
 
 
-    VariantRegistry(Loader loader, Material woodMaterial, MaterialColor woodColor)
+    VariantRegistry(Loader loader, MapColor woodColor)
     {
         this.loader = loader;
-        this.woodMaterial = woodMaterial;
         this.woodColor = woodColor;
     }
 
@@ -141,21 +146,9 @@ public enum VariantRegistry
     }
 
 
-    public Material getMaterial()
-    {
-        return this.woodMaterial;
-    }
-
-
-    public MaterialColor getColor()
+    public MapColor getColor()
     {
         return this.woodColor;
-    }
-
-
-    public SoundType getSound()
-    {
-        return SoundType.WOOD;
     }
 
 
@@ -172,7 +165,5 @@ public enum VariantRegistry
 
     private final Loader loader;
 
-    private final Material woodMaterial;
-
-    private final MaterialColor woodColor;
+    private final MapColor woodColor;
 }
