@@ -28,9 +28,10 @@ def modId = rootProject.mod_id
 
 loom {
     mods {
+        // Common classes reach dev runs through the `common` configuration (Architectury Transformer); adding
+        // common's source set here too puts its packages into two modules, which Forge refuses to load.
         register(modId) {
             sourceSet sourceSets.main
-            sourceSet 'main', project(':common')
         }
         register("${modId}_debug".toString()) {
             sourceSet sourceSets.debug
@@ -75,6 +76,9 @@ dependencies {
     modImplementation "dev.architectury:architectury-forge:$rootProject.architectury_api_version"
 
     modImplementation "curse.maven:animal-pens-1206722:${rootProject.forge_animal_pen}"
+    // Animal Pen's mixins use MixinExtras (@Local). Its jar nests MixinExtras, but dev runs do not load nested
+    // jars, so without this the mixins fail with "Invalid descriptor". Same version as Animal Pen ships.
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:0.5.4"
 
     modImplementation "curse.maven:regions-unexplored-659110:${rootProject.forge_regions_unexplored}"
     modRuntimeOnly "curse.maven:terrablender-563928:${rootProject.forge_terrablender}"
