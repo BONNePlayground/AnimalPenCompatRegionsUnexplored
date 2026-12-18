@@ -13,7 +13,8 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
 /**
  * Data generator for both loaders. Run it with {@code gradlew :fabric:runDatagen}; it writes into
- * {@code src/generated/common} (both loaders), {@code src/generated/fabric} and {@code src/generated/forge}
+ * {@code common/src/generated/common} (both loaders), {@code common/src/generated/fabric} and
+ * {@code common/src/generated/forge}
  * (woods that only that loader's Regions Unexplored has).
  * <p>
  * The providers write JSON from block ids instead of using block objects, because Regions Unexplored for Fabric

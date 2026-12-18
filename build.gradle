@@ -20,7 +20,7 @@ allprojects {
  * Its `common`, `fabric` and `forge` subfolders are resource roots of the project with the same name, so files
  * of woods that only one loader has never reach the other loader.
  */
-ext.generatedResources = file('src/generated')
+ext.generatedResources = file('common/src/generated')
 
 subprojects {
     apply plugin: 'dev.architectury.loom'
