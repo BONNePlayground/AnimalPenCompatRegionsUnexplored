@@ -82,14 +82,6 @@ configurations {
     }
 }
 
-repositories {
-    // CompleteConfig (dev runs only, see dependencies).
-    maven {
-        url 'https://jitpack.io'
-        content { includeGroup 'com.github.Lortseam.completeconfig' }
-    }
-}
-
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
@@ -100,9 +92,9 @@ dependencies {
     modImplementation "curse.maven:regions-unexplored-659110:${rootProject.fabric_regions_unexplored}"
     modRuntimeOnly "maven.modrinth:terrablender:${rootProject.fabric_terrablender}"
 
-    // Dev runs do not load jars nested in other mods, so add the ones Regions Unexplored and TerraBlender nest.
-    // CompleteConfig: Regions Unexplored config library. night-config: TerraBlender config library.
-    modRuntimeOnly "com.github.Lortseam.completeconfig:base:${rootProject.fabric_completeconfig}"
+    modRuntimeOnly "maven.modrinth:forge-config-api-port:${rootProject.fabric_forge_config_api_port}"
+
+    // Dev runs do not load jars nested in other mods, so add night-config, which TerraBlender nests.
     runtimeOnly "com.electronwill.night-config:core:3.6.7"
     runtimeOnly "com.electronwill.night-config:toml:3.6.7"
 
@@ -154,7 +146,7 @@ modrinth {
     versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
     versionType = "release"
     uploadFile = remapJar
-    gameVersions = ["1.20.2"]
+    gameVersions = ["1.20.4"]
     loaders = ["fabric"]
     dependencies {
         required.project "animalpens"
@@ -195,7 +187,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
     mainFile.changelogType = 'markdown'
     mainFile.releaseType = 'release'
 
-    mainFile.addGameVersion("1.20.2")
+    mainFile.addGameVersion("1.20.4")
     mainFile.addModLoader("Fabric")
     mainFile.addJavaVersion("Java 17")
     mainFile.addEnvironment("Server", "Client")

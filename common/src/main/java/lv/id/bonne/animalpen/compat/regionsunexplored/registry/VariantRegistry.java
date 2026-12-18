@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.MapColor;
 
 
 /**
- * Every Regions Unexplored wood with a fence on 1.20.2. Regions Unexplored 0.5.5 has the same woods on Fabric and
+ * Every Regions Unexplored wood with a fence on 1.20.4. Regions Unexplored 0.5.6 has the same woods on Fabric and
  * Forge, so all are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Its alpha
  * wood has no fence, so it gets no pen. Blocks are looked up by id, so this class works without Regions Unexplored
  * classes.
