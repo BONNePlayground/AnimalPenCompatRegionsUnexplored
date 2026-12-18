@@ -14,12 +14,12 @@ import lv.id.bonne.animalpen.api.AnimalPenPlugin;
 import lv.id.bonne.animalpen.compat.regionsunexplored.RegionsUnexploredAnimalPenAddon;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.regions_unexplored.block.entity.RuWoodTypes;
+import net.regions_unexplored.world.level.block.state.properties.RuWoodTypes;
 
 
 /**
  * Forge Animal Pen addon. Animal Pen finds it by the {@link AnimalPenPlugin} annotation.
- * Regions Unexplored 0.3.1 for Forge has the same 15 woods as for Fabric.
+ * Regions Unexplored 0.4.1 for Forge has the same 15 woods as for Fabric.
  */
 @AnimalPenPlugin
 public class ForgeRegionsUnexploredAddon extends RegionsUnexploredAnimalPenAddon

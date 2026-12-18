@@ -74,7 +74,7 @@ public final class DebugCommands
     private static int placePens(CommandSourceStack source)
     {
         ServerLevel level = source.getLevel();
-        BlockPos origin = new BlockPos(source.getPosition()).offset(2, 0, 2);
+        BlockPos origin = BlockPos.containing(source.getPosition()).offset(2, 0, 2);
 
         int row = 0;
         List<ItemStack> penItems = new ArrayList<>();

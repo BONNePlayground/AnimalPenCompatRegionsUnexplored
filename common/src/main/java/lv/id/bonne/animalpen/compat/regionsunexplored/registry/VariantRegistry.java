@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.MaterialColor;
 
 
 /**
- * Every Regions Unexplored wood on 1.19.3. Regions Unexplored 0.3.1 has the same woods on Fabric and Forge, so all
+ * Every Regions Unexplored wood on 1.19.4. Regions Unexplored 0.4.1 has the same woods on Fabric and Forge, so all
  * are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Blocks are looked up by
  * id, so this class works without Regions Unexplored classes.
  * <p>
