@@ -2,6 +2,8 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'com.modrinth.minotaur' version '2.+'
+    id 'net.darkhax.curseforgegradle' version '1.1.26'
 }
 
 group = mod_group_id
@@ -123,4 +125,67 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+
+// ─── Publishing ─────────────────────────────────────────────────────────────
+// Project IDs live in gradle.properties (modrinth_project_id, curseforge_project_id).
+// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables.
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN")
+    projectId = modrinth_project_id
+    versionNumber = "${mod_version}-${minecraft_version}+Forge"
+    versionName = "${mod_version}-${minecraft_version}-Forge"
+    versionType = "release"
+    uploadFile = jar
+    gameVersions = ["1.18.2"]
+    loaders = ["forge"]
+    dependencies {
+        required.project "animalpens"
+        required.project "regions-unexplored"
+    }
+    changelog = rootProject.file("CHANGELOG_LATEST.md").text
+
+    syncBodyFrom = rootProject.file("README.md").text
+}
+
+[tasks.modrinth, tasks.modrinthSyncBody].each { task ->
+    task.doFirst {
+        if (!modrinth_project_id) {
+            throw new GradleException("Set modrinth_project_id in gradle.properties.")
+        }
+    }
+}
+
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)
+tasks.modrinth.dependsOn(jar, 'reobfJar')
+
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn(jar, 'reobfJar')
+    apiToken = System.getenv("CURSEFORGE_TOKEN")
+
+    doFirst {
+        if (!curseforge_project_id) {
+            throw new GradleException("Set curseforge_project_id in gradle.properties.")
+        }
+    }
+
+    def mainFile = upload((curseforge_project_id ?: "0") as int, jar)
+
+    mainFile.displayName = "${mod_id}-forge-${minecraft_version}-${mod_version}"
+    mainFile.changelog = rootProject.file("CHANGELOG_LATEST.md").text
+    mainFile.changelogType = 'markdown'
+    mainFile.releaseType = 'release'
+
+    mainFile.addGameVersion("1.18.2")
+    mainFile.addModLoader("Forge")
+    mainFile.addJavaVersion("Java 17")
+    mainFile.addEnvironment("Server", "Client")
+
+    // Required dependencies
+    mainFile.addRequirement("animal-pens")
+    mainFile.addRequirement("regions-unexplored")
 }
