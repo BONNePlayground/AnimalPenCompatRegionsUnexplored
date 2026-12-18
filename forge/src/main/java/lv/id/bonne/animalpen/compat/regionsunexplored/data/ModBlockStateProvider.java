@@ -11,12 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
 import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.VariantBlockStateBuilder;
+import net.minecraftforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
 
+/**
+ * Generates block states and block models in the Animal Pen 2.6 layout: every pen model is
+ * `block/animal_pen/<wood>` with parent `animal_pen:block/animal_pen/base` and the `plank` texture, and
+ * the block state is a multipart that adds the farmland and hay bale decoration models.
+ */
 public class ModBlockStateProvider extends BlockStateProvider
 {
     public ModBlockStateProvider(DataGenerator output, ExistingFileHelper exFileHelper)
@@ -26,72 +30,73 @@ public class ModBlockStateProvider extends BlockStateProvider
     }
 
 
-    ExistingFileHelper existingFileHelper;
-
     @Override
     protected void registerStatesAndModels()
     {
-        // Fake file existence
-        existingFileHelper.trackGenerated(
-            AnimalPen.resourceOf("block/animal_pen_base"),
-            PackType.CLIENT_RESOURCES,
-            ".json",
-            "models"
-        );
-        existingFileHelper.trackGenerated(
-            AnimalPen.resourceOf("block/base_top"),
-            PackType.CLIENT_RESOURCES,
-            ".png",
-            "textures"
-        );
-        existingFileHelper.trackGenerated(
-            AnimalPen.resourceOf("block/base_side"),
-            PackType.CLIENT_RESOURCES,
-            ".png",
-            "textures"
-        );
+        // Models from Animal Pen are not visible to the data generator.
+        this.trackModel(BASE_MODEL);
+        this.trackModel(FARM_MODEL);
+        this.trackModel(HAY_MODEL);
+
+        ModelFile farm = this.models().getExistingFile(FARM_MODEL);
+        ModelFile hay = this.models().getExistingFile(HAY_MODEL);
 
         for (VariantRegistry variant : VariantRegistry.values())
         {
-            this.registerVariant(variant);
+            this.registerVariant(variant, farm, hay);
         }
     }
 
 
-    void registerVariant(VariantRegistry variant)
+    private void registerVariant(VariantRegistry variant, ModelFile farm, ModelFile hay)
     {
         ResourceLocation texture = variant.getPlanksTexture();
 
-        // Fake file existence
-        existingFileHelper.trackGenerated(
-            texture,
-            PackType.CLIENT_RESOURCES,
-            ".png",
-            "textures"
-        );
+        // Textures from Regions Unexplored are not visible to the data generator.
+        this.existingFileHelper.trackGenerated(texture, PackType.CLIENT_RESOURCES, ".png", "textures");
 
-        ModelFile model = this.models()
-            .withExistingParent(variant.getModelName(), AnimalPen.resourceOf("block/animal_pen_base"))
-            .texture("0", AnimalPen.resourceOf("block/base_top"))
-            .texture("2", texture)
-            .texture("3", AnimalPen.resourceOf("block/base_side"))
-            .texture("particle", AnimalPen.resourceOf("block/base_top"));
+        ModelFile model = this.models().
+            withExistingParent(variant.getModelName(), BASE_MODEL).
+            texture("plank", texture);
 
-        this.drawerState(variant.getPen(), model);
+        this.penState(variant.getPen(), model, farm, hay);
     }
 
 
-    private void drawerState(Block block, ModelFile model)
+    /**
+     * Adds the pen model and its decoration models for every facing direction.
+     */
+    private void penState(Block block, ModelFile model, ModelFile farm, ModelFile hay)
     {
-        VariantBlockStateBuilder builder = this.getVariantBuilder(block);
+        MultiPartBlockStateBuilder builder = this.getMultipartBuilder(block);
 
-        builder.partialState().with(AnimalPenBlock.FACING, Direction.NORTH).
-            addModels(new ConfiguredModel(model));
-        builder.partialState().with(AnimalPenBlock.FACING, Direction.EAST).
-            addModels(new ConfiguredModel(model, 0, 90, false));
-        builder.partialState().with(AnimalPenBlock.FACING, Direction.SOUTH).
-            addModels(new ConfiguredModel(model, 0, 180, false));
-        builder.partialState().with(AnimalPenBlock.FACING, Direction.WEST).
-            addModels(new ConfiguredModel(model, 0, 270, false));
+        for (Direction direction : new Direction[] { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST })
+        {
+            int rotation = ((int) direction.toYRot() + 180) % 360;
+
+            builder.part().modelFile(model).rotationY(rotation).addModel().
+                condition(AnimalPenBlock.FACING, direction).end();
+            builder.part().modelFile(farm).rotationY(rotation).addModel().
+                condition(AnimalPenBlock.FACING, direction).
+                condition(AnimalPenBlock.DECORATION, AnimalPenBlock.Decoration.FARM).end();
+            builder.part().modelFile(hay).rotationY(rotation).addModel().
+                condition(AnimalPenBlock.FACING, direction).
+                condition(AnimalPenBlock.DECORATION, AnimalPenBlock.Decoration.HAYBALE).end();
+        }
     }
+
+
+    private void trackModel(ResourceLocation model)
+    {
+        this.existingFileHelper.trackGenerated(model, PackType.CLIENT_RESOURCES, ".json", "models");
+    }
+
+
+    private final ExistingFileHelper existingFileHelper;
+
+    private static final ResourceLocation BASE_MODEL = AnimalPen.resourceOf("block/animal_pen/base");
+
+    private static final ResourceLocation FARM_MODEL = AnimalPen.resourceOf("block/animal_pen/decoration/farm");
+
+    private static final ResourceLocation HAY_MODEL = AnimalPen.resourceOf("block/animal_pen/decoration/hay");
 }

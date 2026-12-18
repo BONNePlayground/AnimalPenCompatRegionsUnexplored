@@ -61,9 +61,18 @@ public enum VariantRegistry
      */
     public String getName()
     {
+        return "animal_pen_" + this.getWoodName();
+    }
+
+
+    /**
+     * Returns the wood type name without its namespace (`minecraft:baobab` gives `baobab`).
+     */
+    public String getWoodName()
+    {
         String woodName = this.woodType.name().toLowerCase();
 
-        return "animal_pen_" + woodName.substring(woodName.indexOf(':') + 1);
+        return woodName.substring(woodName.indexOf(':') + 1);
     }
 
 
@@ -85,9 +94,12 @@ public enum VariantRegistry
     }
 
 
+    /**
+     * Returns the block model path, matching Animal Pen 2.6 layout: `block/animal_pen/<wood>`.
+     */
     public String getModelName()
     {
-        return "block/" + this.getName();
+        return "block/animal_pen/" + this.getWoodName();
     }
 
 
