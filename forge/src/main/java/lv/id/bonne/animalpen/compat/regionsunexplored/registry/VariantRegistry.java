@@ -125,6 +125,12 @@ public enum VariantRegistry
     }
 
 
+    public Block getPlanks()
+    {
+        return this.planks.get();
+    }
+
+
     public Item getFence()
     {
         return this.fence.get().asItem();

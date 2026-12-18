@@ -1,0 +1,31 @@
+# Debug mod for development runs only. The `debug` source set is never packed into the published jar.
+modLoader="javafml"
+loaderVersion="[40,)"
+license="GNU GPL 3.0"
+
+[[mods]]
+modId="animal_pens_regions_unexplored_compat_debug"
+version="1.0.0"
+displayName="Animal Pens: Regions Unexplored Compat Debug"
+description='''Debug command for development runs. Never published.'''
+
+[[dependencies.animal_pens_regions_unexplored_compat_debug]]
+    modId="animal_pen"
+    mandatory=true
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.animal_pens_regions_unexplored_compat_debug]]
+    modId="animal_pens_regions_unexplored_compat"
+    mandatory=true
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.animal_pens_regions_unexplored_compat_debug]]
+    modId="regions_unexplored"
+    mandatory=true
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
