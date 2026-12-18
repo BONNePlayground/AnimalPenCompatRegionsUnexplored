@@ -66,22 +66,6 @@ loom {
     }
 }
 
-// Forge Config API Port (needed by Regions Unexplored) asks for night-config as nested mods, which dev runs do not
-// see. The libraries are on the classpath (see dependencies), so every dev run gets a Fabric Loader dependency
-// override that drops that check. Fabric Loader reads it only from `<run folder>/config`.
-def dependencyOverrides = project.file('dev/fabric_loader_dependencies.json')
-
-[runClient: 'run/client', runServer: 'run/server', runDatagen: 'build/datagen'].each { runTask, runDir ->
-    tasks.matching { it.name == runTask }.configureEach {
-        doFirst {
-            project.copy {
-                from dependencyOverrides
-                into project.file("${runDir}/config")
-            }
-        }
-    }
-}
-
 configurations {
     common {
         canBeResolved = true
@@ -98,6 +82,14 @@ configurations {
     }
 }
 
+repositories {
+    // CompleteConfig (dev runs only, see dependencies).
+    maven {
+        url 'https://jitpack.io'
+        content { includeGroup 'com.github.Lortseam.completeconfig' }
+    }
+}
+
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
@@ -107,11 +99,12 @@ dependencies {
 
     modImplementation "curse.maven:regions-unexplored-659110:${rootProject.fabric_regions_unexplored}"
     modRuntimeOnly "maven.modrinth:terrablender:${rootProject.fabric_terrablender}"
-    modRuntimeOnly "maven.modrinth:forge-config-api-port:${rootProject.fabric_forge_config_api_port}"
-    // Forge Config API Port nests these, but dev runs do not load nested jars from it
-    // (see dev/fabric_loader_dependencies.json).
-    runtimeOnly "com.electronwill.night-config:core:3.6.6"
-    runtimeOnly "com.electronwill.night-config:toml:3.6.6"
+
+    // Dev runs do not load jars nested in other mods, so add the ones Regions Unexplored and TerraBlender nest.
+    // CompleteConfig: Regions Unexplored config library. night-config: TerraBlender config library.
+    modRuntimeOnly "com.github.Lortseam.completeconfig:base:${rootProject.fabric_completeconfig}"
+    runtimeOnly "com.electronwill.night-config:core:3.6.7"
+    runtimeOnly "com.electronwill.night-config:toml:3.6.7"
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
@@ -161,7 +154,7 @@ modrinth {
     versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
     versionType = "release"
     uploadFile = remapJar
-    gameVersions = ["1.20.1"]
+    gameVersions = ["1.20.2"]
     loaders = ["fabric"]
     dependencies {
         required.project "animalpens"
@@ -202,7 +195,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
     mainFile.changelogType = 'markdown'
     mainFile.releaseType = 'release'
 
-    mainFile.addGameVersion("1.20.1")
+    mainFile.addGameVersion("1.20.2")
     mainFile.addModLoader("Fabric")
     mainFile.addJavaVersion("Java 17")
     mainFile.addEnvironment("Server", "Client")
