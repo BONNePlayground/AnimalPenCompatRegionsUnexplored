@@ -4,7 +4,6 @@ import lv.id.bonne.animalpen.AnimalPen;
 import lv.id.bonne.animalpen.blocks.AnimalPenBlock;
 
 import lv.id.bonne.animalpen.compat.regionsunexplored.AnimalPenCompatRegionsUnexplored;
-import lv.id.bonne.animalpen.compat.regionsunexplored.registry.APCRUBlockRegistry;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.minecraft.core.Direction;
 import net.minecraft.data.DataGenerator;
@@ -78,7 +77,7 @@ public class ModBlockStateProvider extends BlockStateProvider
             .texture("3", AnimalPen.resourceOf("block/base_side"))
             .texture("particle", AnimalPen.resourceOf("block/base_top"));
 
-        this.drawerState(APCRUBlockRegistry.ANIMAL_PENS.get(variant.woodType).get(), model);
+        this.drawerState(variant.getPen(), model);
     }
 
 

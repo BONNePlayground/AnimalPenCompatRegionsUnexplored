@@ -8,13 +8,14 @@ package lv.id.bonne.animalpen.compat.regionsunexplored.data;
 
 
 import com.mojang.datafixers.util.Pair;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import lv.id.bonne.animalpen.compat.regionsunexplored.registry.APCRUBlockRegistry;
+import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.loot.BlockLoot;
 import net.minecraft.data.loot.LootTableProvider;
@@ -63,7 +64,7 @@ public class ModLootTableProvider extends LootTableProvider
 
         protected Iterable<Block> getKnownBlocks()
         {
-            return APCRUBlockRegistry.ANIMAL_PENS.values().stream().map(Supplier::get).toList();
+            return Arrays.stream(VariantRegistry.values()).map(VariantRegistry::getPen).toList();
         }
     }
 }

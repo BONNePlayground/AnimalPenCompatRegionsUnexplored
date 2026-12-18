@@ -7,6 +7,7 @@
 package lv.id.bonne.animalpen.compat.regionsunexplored.registry;
 
 
+import lv.id.bonne.animalpen.registries.AnimalPenBlockRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -54,16 +55,24 @@ public enum VariantRegistry
     }
 
 
+    /**
+     * Returns the block id path that Animal Pen gives this pen: `animal_pen_<wood>`, without the wood
+     * type namespace (`minecraft:baobab` gives `animal_pen_baobab`).
+     */
     public String getName()
     {
         String woodName = this.woodType.name().toLowerCase();
 
-        if (woodName.contains(":"))
-        {
-            woodName = woodName.replace(":", "_");
-        }
+        return "animal_pen_" + woodName.substring(woodName.indexOf(':') + 1);
+    }
 
-        return "animal_pen_" + woodName;
+
+    /**
+     * Returns the animal pen block that Animal Pen registered for this wood type.
+     */
+    public Block getPen()
+    {
+        return AnimalPenBlockRegistry.ANIMAL_PENS.get(this.woodType).get();
     }
 
 
