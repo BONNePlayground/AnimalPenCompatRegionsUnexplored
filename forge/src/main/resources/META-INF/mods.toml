@@ -1,7 +1,7 @@
 modLoader = "javafml" #mandatory
 loaderVersion = "${forge_loader_version_range}" #mandatory
 issueTrackerURL="https://github.com/BONNePlayground/AnimalPenCompatRegionsUnexplored/issues"
-displayURL="https://www.curseforge.com/minecraft/mc-mods/animal-pens-regions-unexplored-compat"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/animal-pens-compat-regions-unexplored"
 license="${mod_license}"
 
 [[mods]] #mandatory
