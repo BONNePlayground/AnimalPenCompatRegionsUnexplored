@@ -24,8 +24,8 @@ import net.minecraft.world.level.material.MaterialColor;
  * (0.4.1) and Forge (0.5.3), so {@link #getLoader()} tells which loader has each wood. Blocks are looked up by id,
  * so this class works without Regions Unexplored classes and for woods the running loader does not have.
  * <p>
- * Keep the loader of each wood in step with {@code fabric_only_woods} and {@code forge_only_woods} in
- * {@code gradle.properties}.
+ * The datagen writes the files of each wood into the generated folder of its loader, so keep the loader of each
+ * wood in step with the woods registered in the Fabric and Forge addon classes.
  */
 public enum VariantRegistry
 {

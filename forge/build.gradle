@@ -13,6 +13,10 @@ architectury {
 // The command itself is shared with Fabric from `common/src/debug/java`. Only `main` is packed into the jar,
 // so nothing from the debug source set is ever published.
 sourceSets {
+    main {
+        // Generated files of woods that only Regions Unexplored for Forge has.
+        resources.srcDir new File(rootProject.generatedResources, 'forge')
+    }
     debug {
         java.srcDir rootProject.file('common/src/debug/java')
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
@@ -100,10 +104,6 @@ shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
 
-    // Woods that Regions Unexplored has only on Fabric.
-    exclude(rootProject.woodFilePatterns(rootProject.fabric_only_woods))
-    // Datagen cache.
-    exclude('.cache/**')
 
     doFirst {
         if (!rootProject.generatedResources.exists()) {

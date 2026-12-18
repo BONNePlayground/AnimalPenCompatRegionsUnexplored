@@ -47,16 +47,19 @@ public class ModModelProvider extends JsonFileProvider
             blockModel.addProperty("parent", BASE_MODEL.toString());
             blockModel.add("textures", textures);
 
-            this.assets("models", model, blockModel);
+            this.assets(variant.getLoader(), "models", model, blockModel);
 
             // Item model
             JsonObject itemModel = new JsonObject();
             itemModel.addProperty("parent", model.toString());
 
-            this.assets("models", AnimalPenCompatRegionsUnexplored.resourceOf(variant.getItemName()), itemModel);
+            this.assets(variant.getLoader(),
+                "models",
+                AnimalPenCompatRegionsUnexplored.resourceOf(variant.getItemName()),
+                itemModel);
 
             // Block state
-            this.assets("blockstates", variant.getPenId(), penState(model));
+            this.assets(variant.getLoader(), "blockstates", variant.getPenId(), penState(model));
         }
     }
 

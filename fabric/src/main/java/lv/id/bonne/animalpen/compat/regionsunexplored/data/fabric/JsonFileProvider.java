@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -58,26 +59,47 @@ public abstract class JsonFileProvider implements DataProvider
 
 
     /**
-     * Adds a resource pack file: {@code assets/<namespace>/<kind>/<path>.json}.
+     * Adds a resource pack file: {@code <loader>/assets/<namespace>/<kind>/<path>.json}.
+     *
+     * @param loader Loaders that ship the file, see {@link #folder}.
      */
-    protected void assets(String kind, ResourceLocation id, JsonElement json)
+    protected void assets(VariantRegistry.Loader loader, String kind, ResourceLocation id, JsonElement json)
     {
-        this.add("assets", kind, id, json);
+        this.add(loader, "assets", kind, id, json);
     }
 
 
     /**
-     * Adds a data pack file: {@code data/<namespace>/<kind>/<path>.json}.
+     * Adds a data pack file: {@code <loader>/data/<namespace>/<kind>/<path>.json}.
+     *
+     * @param loader Loaders that ship the file, see {@link #folder}.
      */
-    protected void data(String kind, ResourceLocation id, JsonElement json)
+    protected void data(VariantRegistry.Loader loader, String kind, ResourceLocation id, JsonElement json)
     {
-        this.add("data", kind, id, json);
+        this.add(loader, "data", kind, id, json);
     }
 
 
-    private void add(String pack, String kind, ResourceLocation id, JsonElement json)
+    /**
+     * Returns the output subfolder for files of the given loaders. Each is a resource root of its own project:
+     * {@code common} goes into both loader jars, {@code fabric} and {@code forge} only into that loader's jar
+     * and dev runs. So a loader never sees loot tables or recipes for pens it does not register.
+     */
+    private static String folder(VariantRegistry.Loader loader)
+    {
+        return switch (loader)
+        {
+            case BOTH -> "common";
+            case FABRIC -> "fabric";
+            case FORGE -> "forge";
+        };
+    }
+
+
+    private void add(VariantRegistry.Loader loader, String pack, String kind, ResourceLocation id, JsonElement json)
     {
         Path path = this.generator.getOutputFolder().
+            resolve(folder(loader)).
             resolve(pack).
             resolve(id.getNamespace()).
             resolve(kind).

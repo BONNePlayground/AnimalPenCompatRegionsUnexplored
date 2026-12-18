@@ -36,8 +36,9 @@ public class ModRecipeProvider extends JsonFileProvider
         {
             ResourceLocation recipeId = variant.getPenId();
 
-            this.data("recipes", recipeId, recipe(variant));
-            this.data("advancements",
+            this.data(variant.getLoader(), "recipes", recipeId, recipe(variant));
+            this.data(variant.getLoader(),
+                "advancements",
                 AnimalPenCompatRegionsUnexplored.resourceOf("recipes/animal_pens/" + variant.getName()),
                 advancement(recipeId));
         }

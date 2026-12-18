@@ -58,7 +58,8 @@ public class ModLootTableProvider extends JsonFileProvider
             table.addProperty("type", "minecraft:block");
             table.add("pools", pools);
 
-            this.data("loot_tables",
+            this.data(variant.getLoader(),
+                "loot_tables",
                 AnimalPenCompatRegionsUnexplored.resourceOf("blocks/" + variant.getName()),
                 table);
         }

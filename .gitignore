@@ -23,7 +23,6 @@ src/generated/
 /fabric/src/generated/
 /forge/src/generated/
 /neoforge/src/generated/
-/common/src/main/generated/
 .architectury-transformer/
 run-data/
 .idea/

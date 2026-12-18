@@ -17,6 +17,8 @@ fabricApi {
         outputDirectory = rootProject.generatedResources
         // Run only this mod's generator, not those of Animal Pen or Regions Unexplored.
         modId = rootProject.mod_id
+        // The output has a subfolder per loader, added as resources below and in common and forge.
+        addToResources = false
     }
 }
 
@@ -24,6 +26,10 @@ fabricApi {
 // The command itself is shared with Forge from `common/src/debug/java`. Only `main` is packed into the jar,
 // so nothing from the debug source set is ever published.
 sourceSets {
+    main {
+        // Generated files of woods that only Regions Unexplored for Fabric has.
+        resources.srcDir new File(rootProject.generatedResources, 'fabric')
+    }
     debug {
         java.srcDir rootProject.file('common/src/debug/java')
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
@@ -130,10 +136,6 @@ shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
 
-    // Woods that Regions Unexplored has only on Forge.
-    exclude(rootProject.woodFilePatterns(rootProject.forge_only_woods))
-    // Datagen cache.
-    exclude('.cache/**')
 
     doFirst {
         if (!rootProject.generatedResources.exists()) {

@@ -17,18 +17,10 @@ allprojects {
 
 /**
  * Folder the Fabric datagen writes into. It is git-ignored, so run `gradlew :fabric:runDatagen` before building.
+ * Its `common`, `fabric` and `forge` subfolders are resource roots of the project with the same name, so files
+ * of woods that only one loader has never reach the other loader.
  */
-ext.generatedResources = file('common/src/main/generated')
-
-/**
- * Returns the jar patterns of every generated file of the given woods (comma separated list from gradle.properties):
- * block state, item model, loot table and recipe `animal_pen_<wood>.json`, and block model `animal_pen/<wood>.json`.
- */
-ext.woodFilePatterns = { String woods ->
-    woods.split(',').collect { it.trim() }.findAll { it }.collectMany { wood ->
-        ["**/animal_pen_${wood}.json".toString(), "**/animal_pen/${wood}.json".toString()]
-    }
-}
+ext.generatedResources = file('src/generated')
 
 subprojects {
     apply plugin: 'dev.architectury.loom'

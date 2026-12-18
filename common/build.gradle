@@ -5,9 +5,8 @@ architectury {
 sourceSets {
     main {
         resources {
-            // Written by `gradlew :fabric:runDatagen`, git-ignored.
-            srcDir rootProject.generatedResources
-            exclude "**/.cache/**"
+            // Written by `gradlew :fabric:runDatagen`, git-ignored. Files for both loaders.
+            srcDir new File(rootProject.generatedResources, 'common')
         }
     }
 }
