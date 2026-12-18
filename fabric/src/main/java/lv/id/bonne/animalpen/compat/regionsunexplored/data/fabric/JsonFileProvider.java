@@ -59,7 +59,7 @@ public abstract class JsonFileProvider implements DataProvider
 
 
     /**
-     * Adds a resource pack file: {@code <loader>/assets/<namespace>/<kind>/<path>.json}.
+     * Adds a resource pack file: {@code <loader folder>/assets/<namespace>/<kind>/<path>.json}.
      *
      * @param loader Loaders that ship the file, see {@link #folder}.
      */
@@ -70,7 +70,7 @@ public abstract class JsonFileProvider implements DataProvider
 
 
     /**
-     * Adds a data pack file: {@code <loader>/data/<namespace>/<kind>/<path>.json}.
+     * Adds a data pack file: {@code <loader folder>/data/<namespace>/<kind>/<path>.json}.
      *
      * @param loader Loaders that ship the file, see {@link #folder}.
      */
@@ -81,25 +81,28 @@ public abstract class JsonFileProvider implements DataProvider
 
 
     /**
-     * Returns the output subfolder for files of the given loaders. Each is a resource root of its own project:
-     * {@code common} goes into both loader jars, {@code fabric} and {@code forge} only into that loader's jar
-     * and dev runs. So a loader never sees loot tables or recipes for pens it does not register.
+     * Returns the generated resource folder for files of the given loaders. Each is a resource root of its own
+     * project: {@code common/src/generated} (the datagen output folder) goes into both loader jars,
+     * {@code fabric/src/generated} and {@code forge/src/generated} only into that loader's jar and dev runs.
+     * So a loader never sees loot tables or recipes for pens it does not register.
      */
-    private static String folder(VariantRegistry.Loader loader)
+    private Path folder(VariantRegistry.Loader loader)
     {
+        Path common = this.generator.getOutputFolder();
+
         return switch (loader)
         {
-            case BOTH -> "common";
-            case FABRIC -> "fabric";
-            case FORGE -> "forge";
+            case BOTH -> common;
+            // <root>/common/src/generated -> <root>/<loader>/src/generated
+            case FABRIC -> common.resolve("../../../fabric/src/generated").normalize();
+            case FORGE -> common.resolve("../../../forge/src/generated").normalize();
         };
     }
 
 
     private void add(VariantRegistry.Loader loader, String pack, String kind, ResourceLocation id, JsonElement json)
     {
-        Path path = this.generator.getOutputFolder().
-            resolve(folder(loader)).
+        Path path = this.folder(loader).
             resolve(pack).
             resolve(id.getNamespace()).
             resolve(kind).

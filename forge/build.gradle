@@ -15,7 +15,7 @@ architectury {
 sourceSets {
     main {
         // Generated files of woods that only Regions Unexplored for Forge has.
-        resources.srcDir new File(rootProject.generatedResources, 'forge')
+        resources.srcDir rootProject.generatedResources.forge
     }
     debug {
         java.srcDir rootProject.file('common/src/debug/java')
@@ -106,7 +106,7 @@ shadowJar {
 
 
     doFirst {
-        if (!rootProject.generatedResources.exists()) {
+        if (!rootProject.generatedResources.common.exists()) {
             throw new GradleException("Generated resources are missing. Run `gradlew :fabric:runDatagen` first.")
         }
     }

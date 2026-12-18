@@ -16,11 +16,11 @@ allprojects {
 }
 
 /**
- * Folder the Fabric datagen writes into. It is git-ignored, so run `gradlew :fabric:runDatagen` before building.
- * Its `common`, `fabric` and `forge` subfolders are resource roots of the project with the same name, so files
- * of woods that only one loader has never reach the other loader.
+ * Generated resource folders, one per project: `common/src/generated` (both loaders), `fabric/src/generated` and
+ * `forge/src/generated` (woods that only that loader's Regions Unexplored has). The Fabric datagen writes all three
+ * (output folder is the common one). They are git-ignored, so run `gradlew :fabric:runDatagen` before building.
  */
-ext.generatedResources = file('common/src/generated')
+ext.generatedResources = ['common', 'fabric', 'forge'].collectEntries { [(it): file("${it}/src/generated")] }
 
 subprojects {
     apply plugin: 'dev.architectury.loom'
@@ -66,5 +66,5 @@ subprojects {
 tasks.register('cleanGenerated', Delete) {
     group = 'build'
     description = 'Deletes the resources written by the Fabric datagen.'
-    delete generatedResources
+    delete generatedResources.values()
 }

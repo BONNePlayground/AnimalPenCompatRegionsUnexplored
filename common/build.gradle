@@ -6,7 +6,9 @@ sourceSets {
     main {
         resources {
             // Written by `gradlew :fabric:runDatagen`, git-ignored. Files for both loaders.
-            srcDir new File(rootProject.generatedResources, 'common')
+            srcDir rootProject.generatedResources.common
+            // Datagen cache, the datagen output folder is this one.
+            exclude '.cache/**'
         }
     }
 }
