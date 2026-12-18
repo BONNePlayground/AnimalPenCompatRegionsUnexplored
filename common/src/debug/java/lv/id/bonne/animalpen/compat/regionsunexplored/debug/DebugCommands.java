@@ -8,6 +8,8 @@ package lv.id.bonne.animalpen.compat.regionsunexplored.debug;
 
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import dev.architectury.event.events.common.CommandRegistrationEvent;
@@ -18,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +28,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 
 /**
@@ -34,7 +38,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>
  * {@code /animal_pens_debug regionsunexplored pens} builds, starting next to the player, one row per wood
  * variant that the running Regions Unexplored has: the pen in all four rotations, each standing on that
- * variant's planks, followed by a chest holding the pen item.
+ * variant's planks, followed by the pen item dropped on one more planks block. After the last row, a single
+ * chest holds one of every pen.
  */
 public final class DebugCommands
 {
@@ -72,6 +77,7 @@ public final class DebugCommands
         BlockPos origin = new BlockPos(source.getPosition()).offset(2, 0, 2);
 
         int row = 0;
+        List<ItemStack> penItems = new ArrayList<>();
 
         for (VariantRegistry variant : VariantRegistry.values())
         {
@@ -96,19 +102,35 @@ public final class DebugCommands
                 column++;
             }
 
-            BlockPos chestBase = rowStart.offset(column * SPACING, 0, 0);
-            placeOnPlanks(level, chestBase, variant,
-                Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+            // The pen item lying on the variant's planks.
+            BlockPos itemBase = rowStart.offset(column * SPACING, 0, 0);
+            placeOnPlanks(level, itemBase, variant, Blocks.AIR.defaultBlockState());
+            dropItem(level, itemBase.above(), new ItemStack(pen.asItem()));
 
-            if (level.getBlockEntity(chestBase.above()) instanceof ChestBlockEntity chest)
-            {
-                chest.setItem(0, new ItemStack(pen.asItem()));
-            }
-
+            penItems.add(new ItemStack(pen.asItem()));
             row++;
         }
 
         int count = row;
+
+        // One chest with every pen, after the last row.
+        if (!penItems.isEmpty())
+        {
+            BlockPos chestPos = origin.offset(0, 1, row * SPACING);
+            level.setBlock(chestPos,
+                Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH),
+                Block.UPDATE_ALL);
+            level.setBlock(chestPos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest)
+            {
+                for (int slot = 0; slot < penItems.size() && slot < chest.getContainerSize(); slot++)
+                {
+                    chest.setItem(slot, penItems.get(slot));
+                }
+            }
+        }
+
         source.sendSuccess(Component.literal("Placed " + count + " animal pen variants in 4 rotations."), true);
 
         return count;
@@ -125,6 +147,20 @@ public final class DebugCommands
         level.setBlock(base, variant.getPlanks().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(base.above(), state, Block.UPDATE_ALL);
         level.setBlock(base.above(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+
+    /**
+     * Drops {@code stack} in the middle of {@code pos} as an item that stays in place, does not despawn and cannot
+     * be picked up, so it keeps showing the item model.
+     */
+    private static void dropItem(ServerLevel level, BlockPos pos, ItemStack stack)
+    {
+        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, stack);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setUnlimitedLifetime();
+        item.setNeverPickUp();
+        level.addFreshEntity(item);
     }
 
 
