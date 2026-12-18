@@ -13,12 +13,12 @@ import java.util.Map;
 import lv.id.bonne.animalpen.compat.regionsunexplored.RegionsUnexploredAnimalPenAddon;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.regions_unexplored.block.entity.RuWoodTypes;
+import io.github.uhq_games.regions_unexplored.block.entity.RuWoodTypes;
 
 
 /**
  * Fabric Animal Pen addon. Animal Pen finds it by the {@code animal_pen} entrypoint in {@code fabric.mod.json}.
- * Regions Unexplored 0.4.1 for Fabric has the shared woods plus cherry and sculkwood.
+ * Regions Unexplored 0.3.1 for Fabric has the same 15 woods as for Forge.
  */
 public class FabricRegionsUnexploredAddon extends RegionsUnexploredAnimalPenAddon
 {

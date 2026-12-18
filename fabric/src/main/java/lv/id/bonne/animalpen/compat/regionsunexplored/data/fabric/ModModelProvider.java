@@ -14,7 +14,7 @@ import lv.id.bonne.animalpen.AnimalPen;
 import lv.id.bonne.animalpen.blocks.AnimalPenBlock;
 import lv.id.bonne.animalpen.compat.regionsunexplored.AnimalPenCompatRegionsUnexplored;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
@@ -26,9 +26,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class ModModelProvider extends JsonFileProvider
 {
-    public ModModelProvider(FabricDataGenerator generator)
+    public ModModelProvider(FabricDataOutput output)
     {
-        super(generator);
+        super(output);
     }
 
 

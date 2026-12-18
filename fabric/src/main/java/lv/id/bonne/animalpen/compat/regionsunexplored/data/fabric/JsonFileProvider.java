@@ -9,13 +9,13 @@ package lv.id.bonne.animalpen.compat.regionsunexplored.data.fabric;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -26,9 +26,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public abstract class JsonFileProvider implements DataProvider
 {
-    protected JsonFileProvider(FabricDataGenerator generator)
+    protected JsonFileProvider(FabricDataOutput output)
     {
-        this.generator = generator;
+        this.output = output;
     }
 
 
@@ -39,15 +39,14 @@ public abstract class JsonFileProvider implements DataProvider
 
 
     @Override
-    public void run(CachedOutput output) throws IOException
+    public CompletableFuture<?> run(CachedOutput output)
     {
         this.files.clear();
         this.generate();
 
-        for (Map.Entry<Path, JsonElement> file : this.files.entrySet())
-        {
-            DataProvider.saveStable(output, file.getValue(), file.getKey());
-        }
+        return CompletableFuture.allOf(this.files.entrySet().stream().
+            map(file -> DataProvider.saveStable(output, file.getValue(), file.getKey())).
+            toArray(CompletableFuture[]::new));
     }
 
 
@@ -88,7 +87,7 @@ public abstract class JsonFileProvider implements DataProvider
      */
     private Path folder(VariantRegistry.Loader loader)
     {
-        Path common = this.generator.getOutputFolder();
+        Path common = this.output.getOutputFolder();
 
         return switch (loader)
         {
@@ -128,7 +127,7 @@ public abstract class JsonFileProvider implements DataProvider
     }
 
 
-    private final FabricDataGenerator generator;
+    private final FabricDataOutput output;
 
     private final Map<Path, JsonElement> files = new LinkedHashMap<>();
 }

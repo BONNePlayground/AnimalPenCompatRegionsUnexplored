@@ -24,13 +24,15 @@ public class RegionsUnexploredDataGenerator implements DataGeneratorEntrypoint
     @Override
     public void onInitializeDataGenerator(FabricDataGenerator generator)
     {
+        FabricDataGenerator.Pack pack = generator.createPack();
+
         // Client
-        generator.addProvider(ModModelProvider::new);
-        generator.addProvider(ModLanguageProvider::new);
+        pack.addProvider(ModModelProvider::new);
+        pack.addProvider(ModLanguageProvider::new);
 
         // Server
-        generator.addProvider(ModLootTableProvider::new);
-        generator.addProvider(ModRecipeProvider::new);
-        generator.addProvider(ModTagProvider::new);
+        pack.addProvider(ModLootTableProvider::new);
+        pack.addProvider(ModRecipeProvider::new);
+        pack.addProvider(ModTagProvider::new);
     }
 }

@@ -106,7 +106,7 @@ dependencies {
     modImplementation "curse.maven:animal-pens-1206722:${rootProject.fabric_animal_pen}"
 
     modImplementation "curse.maven:regions-unexplored-659110:${rootProject.fabric_regions_unexplored}"
-    modRuntimeOnly "curse.maven:terrablender-fabric-565956:${rootProject.fabric_terrablender}"
+    modRuntimeOnly "maven.modrinth:terrablender:${rootProject.fabric_terrablender}"
     modRuntimeOnly "maven.modrinth:forge-config-api-port:${rootProject.fabric_forge_config_api_port}"
     // Forge Config API Port nests these, but dev runs do not load nested jars from it
     // (see dev/fabric_loader_dependencies.json).
@@ -161,7 +161,7 @@ modrinth {
     versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
     versionType = "release"
     uploadFile = remapJar
-    gameVersions = ["1.19.2"]
+    gameVersions = ["1.19.3"]
     loaders = ["fabric"]
     dependencies {
         required.project "animalpens"
@@ -202,7 +202,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
     mainFile.changelogType = 'markdown'
     mainFile.releaseType = 'release'
 
-    mainFile.addGameVersion("1.19.2")
+    mainFile.addGameVersion("1.19.3")
     mainFile.addModLoader("Fabric")
     mainFile.addJavaVersion("Java 17")
     mainFile.addEnvironment("Server", "Client")

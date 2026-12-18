@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import lv.id.bonne.animalpen.AnimalPen;
 import lv.id.bonne.animalpen.compat.regionsunexplored.AnimalPenCompatRegionsUnexplored;
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.resources.ResourceLocation;
 
 
@@ -23,9 +23,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class ModRecipeProvider extends JsonFileProvider
 {
-    public ModRecipeProvider(FabricDataGenerator generator)
+    public ModRecipeProvider(FabricDataOutput output)
     {
-        super(generator);
+        super(output);
     }
 
 
@@ -39,7 +39,7 @@ public class ModRecipeProvider extends JsonFileProvider
             this.data(variant.getLoader(), "recipes", recipeId, recipe(variant));
             this.data(variant.getLoader(),
                 "advancements",
-                AnimalPenCompatRegionsUnexplored.resourceOf("recipes/animal_pens/" + variant.getName()),
+                AnimalPenCompatRegionsUnexplored.resourceOf("recipes/misc/" + variant.getName()),
                 advancement(recipeId));
         }
     }
@@ -55,6 +55,8 @@ public class ModRecipeProvider extends JsonFileProvider
 
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shaped");
+        // Same recipe book category as Animal Pen's own pens.
+        recipe.addProperty("category", "misc");
         recipe.addProperty("group", "animal_pens");
         recipe.add("key", key);
         recipe.add("pattern", array("   ", "F F", "SSS"));

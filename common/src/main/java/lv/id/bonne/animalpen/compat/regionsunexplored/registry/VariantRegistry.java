@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import lv.id.bonne.animalpen.compat.regionsunexplored.AnimalPenCompatRegionsUnexplored;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -20,9 +20,9 @@ import net.minecraft.world.level.material.MaterialColor;
 
 
 /**
- * Every Regions Unexplored wood on 1.19.2, on either loader. Regions Unexplored has different woods on Fabric
- * (0.4.1) and Forge (0.5.3), so {@link #getLoader()} tells which loader has each wood. Blocks are looked up by id,
- * so this class works without Regions Unexplored classes and for woods the running loader does not have.
+ * Every Regions Unexplored wood on 1.19.3. Regions Unexplored 0.3.1 has the same woods on Fabric and Forge, so all
+ * are {@link Loader#BOTH}; {@link #getLoader()} stays for versions where the loaders differ. Blocks are looked up by
+ * id, so this class works without Regions Unexplored classes.
  * <p>
  * The datagen writes the files of each wood into the generated folder of its loader, so keep the loader of each
  * wood in step with the woods registered in the Fabric and Forge addon classes.
@@ -31,28 +31,19 @@ public enum VariantRegistry
 {
     BAOBAB(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
     BLACKWOOD(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_BLACK),
-    BLUE_BIOSHROOM(Loader.FORGE, Material.WOOD, MaterialColor.COLOR_LIGHT_BLUE),
-    BRIMWOOD(Loader.FORGE, Material.NETHER_WOOD, MaterialColor.COLOR_RED),
-    CHERRY(Loader.FABRIC, Material.WOOD, MaterialColor.TERRACOTTA_PINK),
-    COBALT(Loader.FORGE, Material.NETHER_WOOD, MaterialColor.COLOR_BLUE),
+    CHERRY(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_PINK),
     CYPRESS(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
     DEAD(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
     EUCALYPTUS(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    GREEN_BIOSHROOM(Loader.FORGE, Material.WOOD, MaterialColor.COLOR_LIGHT_GREEN),
     JOSHUA(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    KAPOK(Loader.FORGE, Material.WOOD, MaterialColor.WOOD),
     LARCH(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    MAGNOLIA(Loader.FORGE, Material.WOOD, MaterialColor.COLOR_PINK),
     MAPLE(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
     MAUVE(Loader.BOTH, Material.WOOD, MaterialColor.TERRACOTTA_PURPLE),
     PALM(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
     PINE(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    PINK_BIOSHROOM(Loader.FORGE, Material.WOOD, MaterialColor.COLOR_PINK),
     REDWOOD(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    SCULKWOOD(Loader.FABRIC, Material.WOOD, MaterialColor.SAND),
-    SOCOTRA(Loader.FORGE, Material.WOOD, MaterialColor.WOOD),
-    WILLOW(Loader.BOTH, Material.WOOD, MaterialColor.WOOD),
-    YELLOW_BIOSHROOM(Loader.FORGE, Material.WOOD, MaterialColor.COLOR_YELLOW);
+    SCULKWOOD(Loader.BOTH, Material.WOOD, MaterialColor.SAND),
+    WILLOW(Loader.BOTH, Material.WOOD, MaterialColor.WOOD);
 
 
     VariantRegistry(Loader loader, Material woodMaterial, MaterialColor woodColor)
@@ -95,7 +86,7 @@ public enum VariantRegistry
      */
     public Optional<Block> getPen()
     {
-        return Registry.BLOCK.getOptional(this.getPenId());
+        return BuiltInRegistries.BLOCK.getOptional(this.getPenId());
     }
 
 
@@ -118,7 +109,7 @@ public enum VariantRegistry
      */
     public Block getPlanks()
     {
-        return Registry.BLOCK.get(this.getPlanksId());
+        return BuiltInRegistries.BLOCK.get(this.getPlanksId());
     }
 
 

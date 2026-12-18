@@ -12,7 +12,7 @@ import com.google.gson.JsonObject;
 
 import lv.id.bonne.animalpen.compat.regionsunexplored.registry.VariantRegistry;
 import lv.id.bonne.animalpen.registries.AnimalPenTags;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 
 
 /**
@@ -21,9 +21,9 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
  */
 public class ModTagProvider extends JsonFileProvider
 {
-    public ModTagProvider(FabricDataGenerator generator)
+    public ModTagProvider(FabricDataOutput output)
     {
-        super(generator);
+        super(output);
     }
 
 
