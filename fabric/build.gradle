@@ -160,6 +160,8 @@ modrinth {
     versionNumber = "${rootProject.mod_version}-${rootProject.minecraft_version}+Fabric"
     versionName = "${rootProject.mod_version}-${rootProject.minecraft_version}-Fabric"
     versionType = "release"
+    // Required on both the client and the server.
+    environment = "client_and_server"
     uploadFile = remapJar
     gameVersions = ["1.19.2"]
     loaders = ["fabric"]
