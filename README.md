@@ -4,5 +4,5 @@ This is simple mod that adds animal pens with Regions Unexplored woods.
 
 #### 🌲 Dependencies
 
-*   [Animal Pens](https://www.curseforge.com/minecraft/mc-mods/animal_pens/)
+*   [Animal Pens](https://www.curseforge.com/minecraft/mc-mods/animal-pens/)
 *   [Regions Unexplored](https://www.curseforge.com/minecraft/mc-mods/regions-unexplored/)
