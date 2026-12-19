@@ -88,8 +88,9 @@ dependencies {
     modRuntimeOnly "maven.modrinth:lithostitched:${rootProject.neoforge_lithostitched}"
     // Regions Unexplored nests Apollib, but dev runs do not load nested jars.
     modRuntimeOnly "maven.modrinth:apollib:${rootProject.neoforge_apollib}"
-    // Apollib nests json5-java, which dev runs do not load either.
-    runtimeOnly "de.marhali:json5-java:3.0.0"
+    // Apollib nests json5-java, which dev runs do not load either. A plain runtimeOnly library stays on the
+    // launcher classpath, where mods cannot see it; forgeRuntimeLibrary puts it on the game's classpath.
+    forgeRuntimeLibrary "de.marhali:json5-java:3.0.0"
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
