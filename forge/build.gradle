@@ -160,6 +160,8 @@ modrinth {
     versionNumber = "${mod_version}-${minecraft_version}+Forge"
     versionName = "${mod_version}-${minecraft_version}-Forge"
     versionType = "release"
+    // Required on both the client and the server.
+    environment = "client_and_server"
     uploadFile = jar
     gameVersions = ["1.18.2"]
     loaders = ["forge"]
